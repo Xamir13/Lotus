@@ -151,7 +151,6 @@ export default function HomePage() {
         <header className="topbar">
           <div className="mobile-brand"><span className="brand-mark small">L</span><b>Lotus</b></div>
           <div className="top-greeting"><span>{greeting()}، زهرا جان</span><small>امروز را با مهربانی با خودت شروع کن.</small></div>
-          <button className="profile-chip" onClick={async () => { await fetch("/api/auth", { method: "DELETE" }); setAuthenticated(false); }}>ز<span>خروج</span></button>
         </header>
 
         <div className="content-wrap">
