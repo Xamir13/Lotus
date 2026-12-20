@@ -396,7 +396,7 @@ export default function HomePage() {
                         <figcaption><span title={photo.name}>{photo.name}</span><button type="button" onClick={() => removeMemory(photo)} aria-label={"حذف " + photo.name}>×</button></figcaption>
                       </figure>)}</div>}
               </section>
-            </div>
+            </div>}
             {section === "plans" && <div className="plans-experience">
               <div className="plans-header">
                 <div><p className="eyebrow">مراقبت روزانهٔ زهرا</p><h2>برنامه‌های من</h2><p className="muted">سه بخش کوچک برای رسیدگی به حال خوبت.</p></div>
