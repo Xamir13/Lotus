@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   applicationName: "Lotus",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Lotus" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, themeColor: "#fff8fb" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, themeColor: "#c8568f" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="fa" dir="rtl"><body>{children}</body></html>;
 }
