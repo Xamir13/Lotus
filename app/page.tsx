@@ -3,11 +3,12 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type Message = { role: "user" | "assistant"; content: string };
-type Section = "home" | "memories" | "plans" | "finance" | "plants" | "library" | "podcast" | "english" | "nudge";
+type Section = "home" | "memories" | "plans" | "assistant" | "finance" | "plants" | "library" | "podcast" | "english" | "nudge";
 const sections: { id: Section; title: string; icon: string; description: string }[] = [
   { id: "home", title: "خانه", icon: "⌂", description: "نمای کلی روزت" },
   { id: "memories", title: "خاطرات", icon: "♡", description: "عکس‌ها و لحظه‌های دوست‌داشتنی" },
   { id: "plans", title: "برنامه‌ها", icon: "☼", description: "روتین‌های کوچک و روزانه" },
+  { id: "assistant", title: "دستیار من", icon: "✧", description: "گفت‌وگو با همراه هوشمند Lotus" },
   { id: "finance", title: "امور مالی", icon: "◈", description: "ثبت درآمد و هزینه‌ها" },
   { id: "plants", title: "گل و گیاه", icon: "❀", description: "مراقبت از سبزی زندگی" },
   { id: "library", title: "کتابخانه", icon: "▤", description: "کتاب‌ها و نوشته‌های دلخواه" },
@@ -27,6 +28,7 @@ export default function HomePage() {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [section, setSection] = useState<Section>("home");
+  const [moreOpen, setMoreOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
@@ -66,6 +68,13 @@ export default function HomePage() {
   useEffect(() => { try { localStorage.setItem("lotus-memory-count-v1", String(memoryCount)); } catch {} }, [memoryCount]);
 
   const balance = useMemo(() => transactions.reduce((sum, item) => sum + (item.kind === "in" ? item.amount : -item.amount), 0), [transactions]);
+
+  const chatPanel = (
+    <section className="panel chat-panel"><div className="panel-heading"><div><p className="eyebrow">گفت‌وگو با Lotus</p><h3>همراهت هستم</h3></div><span className="online-dot" /></div>
+                  <div className="chat-messages">{messages.length === 0 ? <div className="chat-empty"><span>✿</span><p>سلام زهرا جان. امروز چه چیزی ذهنت را مشغول کرده؟</p></div> : messages.slice(-8).map((m, i) => <div key={i} className={m.role === "user" ? "bubble user-bubble" : "bubble bot-bubble"}>{m.content}</div>)}{busy && <div className="bubble bot-bubble typing">دارم فکر می‌کنم...</div>}</div>
+                  <form className="chat-form" onSubmit={sendMessage}><input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="پیامت را اینجا بنویس..." /><button disabled={busy || !prompt.trim()} aria-label="ارسال پیام">↑</button></form>
+                </section>
+  );
 
   async function login(event: FormEvent) {
     event.preventDefault();
@@ -170,16 +179,14 @@ export default function HomePage() {
                 {tasks.map((task, index) => <label className="task-row" key={task + index}><input type="checkbox" checked={done.includes(task)} onChange={(e) => setDone((old) => e.target.checked ? [...old, task] : old.filter((x) => x !== task))} /><span>{task}</span></label>)}
                 <form className="inline-add" onSubmit={addTask}><input value={taskDraft} onChange={(e) => setTaskDraft(e.target.value)} placeholder="یک کار کوچک اضافه کن..." /><button aria-label="افزودن">+</button></form>
               </article>
-              <article className="panel assistant-panel"><div className="panel-heading"><div><p className="eyebrow">همراه هوشمند تو</p><h3>دوست داری دربارهٔ چی حرف بزنیم؟</h3></div><span className="assistant-spark">✧</span></div><p className="muted">می‌توانی سؤال بپرسی، برنامه‌ات را مرور کنی یا فقط چند خط درد دل کنی.</p><button className="primary-button full" onClick={() => setSection("home")}>شروع گفت‌وگو در پایین صفحه <span>↓</span></button></article>
+              <article className="panel assistant-panel"><div className="panel-heading"><div><p className="eyebrow">همراه هوشمند تو</p><h3>دوست داری دربارهٔ چی حرف بزنیم؟</h3></div><span className="assistant-spark">✧</span></div><p className="muted">می‌توانی سؤال بپرسی، برنامه‌ات را مرور کنی یا فقط چند خط درد دل کنی.</p><button className="primary-button full" onClick={() => setSection("assistant")}>رفتن به دستیار من <span>←</span></button></article>
             </div>
-            <section className="panel chat-panel"><div className="panel-heading"><div><p className="eyebrow">گفت‌وگو با Lotus</p><h3>همراهت هستم</h3></div><span className="online-dot" /></div>
-              <div className="chat-messages">{messages.length === 0 ? <div className="chat-empty"><span>✿</span><p>سلام زهرا جان. امروز چه چیزی ذهنت را مشغول کرده؟</p></div> : messages.slice(-8).map((m, i) => <div key={i} className={m.role === "user" ? "bubble user-bubble" : "bubble bot-bubble"}>{m.content}</div>)}{busy && <div className="bubble bot-bubble typing">دارم فکر می‌کنم...</div>}</div>
-              <form className="chat-form" onSubmit={sendMessage}><input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="پیامت را اینجا بنویس..." /><button disabled={busy || !prompt.trim()} aria-label="ارسال پیام">↑</button></form>
-            </section>
+
           </>}
 
           {section !== "home" && <section className="module-page">
             <div className="module-hero"><span className="module-icon">{active.icon}</span><div><p className="eyebrow">فضای شخصی Lotus</p><h1>{active.title}</h1><p>{active.description}</p></div></div>
+            {section === "assistant" && <>{chatPanel}<div className="assistant-note">می‌توانی سؤال بپرسی یا از دستیار بخواهی برای برنامه‌ریزی و ایده‌های روزمره کمکت کند.</div></>}
             {section === "memories" && <div className="panel"><h3>خاطرات شیرینت</h3><p className="muted">در نسخهٔ اول، شمارندهٔ خاطرات در همین مرورگر نگهداری می‌شود. بارگذاری فعلی فایل‌ها به فضای ابری متصل نیست.</p><label className="upload-box">＋<span>انتخاب عکس‌ها</span><input type="file" accept="image/*" multiple onChange={(e) => addMemories(e.target.files)} /></label><p className="muted">تعداد عکس‌های انتخاب‌شده: {memoryCount}</p></div>}
             {section === "plans" && <div className="panel"><h3>برنامهٔ امروز</h3><p className="muted">فعالیت‌ها را به قدم‌های ساده و قابل انجام تقسیم کن.</p>{tasks.map((t, i) => <div className="simple-row" key={t+i}>{done.includes(t) ? "✓" : "○"} {t}</div>)}<form className="inline-add" onSubmit={addTask}><input value={taskDraft} onChange={(e) => setTaskDraft(e.target.value)} placeholder="افزودن فعالیت" /><button>+</button></form></div>}
             {section === "finance" && <div className="panel"><h3>دفتر مالی شخصی</h3><div className="finance-total"><small>ماندهٔ ثبت‌شده</small><strong>{balance.toLocaleString("fa-IR")} تومان</strong></div><form className="finance-form" onSubmit={addTransaction}><input value={transactionTitle} onChange={(e) => setTransactionTitle(e.target.value)} placeholder="عنوان تراکنش" /><input value={transactionAmount} onChange={(e) => setTransactionAmount(e.target.value)} type="number" min="1" placeholder="مبلغ به تومان" /><select value={transactionKind} onChange={(e) => setTransactionKind(e.target.value as "in" | "out")}><option value="out">هزینه</option><option value="in">درآمد</option></select><button className="primary-button">ثبت</button></form>{transactions.map((t, i) => <div className="simple-row" key={i}><span>{t.title}</span><b className={t.kind === "in" ? "income" : "expense"}>{t.kind === "in" ? "+" : "−"}{t.amount.toLocaleString("fa-IR")} تومان</b></div>)}</div>}
@@ -192,7 +199,21 @@ export default function HomePage() {
           <footer className="footer-note">ساخته‌شده با مهر برای لحظه‌های آرام تو <span>♡</span></footer>
         </div>
       </section>
-      <nav className="mobile-nav">{sections.slice(0, 5).map((item) => <button key={item.id} className={section === item.id ? "selected" : ""} onClick={() => setSection(item.id)}><span>{item.icon}</span><small>{item.title}</small></button>)}<button onClick={() => setSection("library")}><span>⋯</span><small>بیشتر</small></button></nav>
+      <nav className="mobile-nav" aria-label="ناوبری اصلی موبایل">
+        <div className="nav-group nav-group-right">
+          <button className={section === "home" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-label="خانه" title="خانه" onClick={() => { setSection("home"); setMoreOpen(false); }}><img className="nav-asset" src="/icons/home.webp" alt="" /></button>
+          <button className={section === "memories" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-label="خاطرات" title="خاطرات" onClick={() => { setSection("memories"); setMoreOpen(false); }}><img className="nav-asset" src="/icons/memories.webp" alt="" /></button>
+        </div>
+        <button className={section === "assistant" ? "mobile-nav-item mobile-ai-button selected" : "mobile-nav-item mobile-ai-button"} aria-label="دستیار من" title="دستیار من" onClick={() => { setSection("assistant"); setMoreOpen(false); }}><img className="nav-asset ai-asset" src="/icons/ai.webp" alt="" /></button>
+        <div className="nav-group nav-group-left">
+          <button className={section === "plans" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-label="برنامه‌ها" title="برنامه‌ها" onClick={() => { setSection("plans"); setMoreOpen(false); }}><img className="nav-asset" src="/icons/sun.webp" alt="" /></button>
+          <button className={section === "plants" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-label="گل و گیاه" title="گل و گیاه" onClick={() => { setSection("plants"); setMoreOpen(false); }}><svg className="plant-asset" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27V11m0 8c-5 0-8-3-8-8 5 0 8 3 8 8Zm0-5c0-5 3-8 9-8 0 5-4 8-9 8Zm-1 13h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M16 11c0-4 2-6 5-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg></button>
+          <button className={moreOpen ? "mobile-nav-item selected" : "mobile-nav-item"} aria-label="بیشتر" title="بیشتر" aria-expanded={moreOpen} onClick={() => setMoreOpen((open) => !open)}><img className="nav-asset more-asset" src="/icons/more.webp" alt="" /></button>
+        </div>
+      </nav>
+      {moreOpen && <div className="more-menu" role="menu" aria-label="بخش‌های بیشتر">
+        {sections.filter((item) => ["finance", "library", "podcast", "english", "nudge"].includes(item.id)).map((item) => <button role="menuitem" key={item.id} onClick={() => { setSection(item.id); setMoreOpen(false); }}><span>{item.icon}</span>{item.title}</button>)}
+      </div>}
     </main>
   );
 }
