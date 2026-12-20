@@ -208,7 +208,7 @@ export default function HomePage() {
         <div className="nav-group nav-group-left">
           <button className={section === "plans" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-label="برنامه‌ها" title="برنامه‌ها" onClick={() => { setSection("plans"); setMoreOpen(false); }}><img className="nav-asset" src="/icons/sun.webp" alt="" /></button>
           <button className={section === "plants" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-label="گل و گیاه" title="گل و گیاه" onClick={() => { setSection("plants"); setMoreOpen(false); }}><svg className="plant-asset" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27V11m0 8c-5 0-8-3-8-8 5 0 8 3 8 8Zm0-5c0-5 3-8 9-8 0 5-4 8-9 8Zm-1 13h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><path d="M16 11c0-4 2-6 5-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg></button>
-          <button className={moreOpen ? "mobile-nav-item selected" : "mobile-nav-item"} aria-label="بیشتر" title="بیشتر" aria-expanded={moreOpen} onClick={() => setMoreOpen((open) => !open)}><img className="nav-asset more-asset" src="/icons/more.webp" alt="" /></button>
+          <button className={moreOpen || ["finance", "library", "podcast", "english", "nudge"].includes(section) ? "mobile-nav-item selected" : "mobile-nav-item"} aria-label="بیشتر" title="بیشتر" aria-expanded={moreOpen} onClick={() => setMoreOpen((open) => !open)}><img className="nav-asset more-asset" src="/icons/more.webp" alt="" /></button>
         </div>
       </nav>
       {moreOpen && <div className="more-menu" role="menu" aria-label="بخش‌های بیشتر">
